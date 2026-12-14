@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "FasalDoctor",
+    "slug": "fasaldoctor-farmer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#166534"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "FasalDoctor uses the camera to capture melon leaf photos for AI disease screening.",
+        "NSPhotoLibraryUsageDescription": "FasalDoctor accesses your photo library to upload melon leaf or crop photos.",
+        "NSMicrophoneUsageDescription": "FasalDoctor uses the microphone for Urdu and English voice crop questions."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#166534"
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow FasalDoctor to select melon leaf photos from your gallery.",
+          "cameraPermission": "Allow FasalDoctor to capture melon leaf photos."
+        }
+      ]
+    ],
+    "extra": {
+      "apiBaseUrl": "http://localhost:8000"
+    }
+  }
+}

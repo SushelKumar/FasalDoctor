@@ -31,6 +31,13 @@ export const translations = {
     expAssigned: 'My Assigned Cases',
     expRespond: 'Respond to Farmers',
     expHistory: 'Farmer History',
+    // Admin Sidebar
+    admOverview: 'Overview & Reports',
+    admUsers: 'Users & Farmers',
+    admExperts: 'Experts Management',
+    admScans: 'Disease Records',
+    admConsultations: 'Consultations',
+    admKnowledge: 'Knowledge Center',
     // Common
     demoBadge: 'Demo Mode (Mock Data Active)',
     languageEnglish: 'English',
@@ -78,6 +85,13 @@ export const translations = {
     expAssigned: 'میرے تفویض کردہ کیسز',
     expRespond: 'کاشتکاروں کو جواب دیں',
     expHistory: 'کاشتکار ریکارڈ',
+    // Admin Sidebar
+    admOverview: 'جائزہ اور رپورٹس',
+    admUsers: 'صارفین اور کاشتکار',
+    admExperts: 'ماہرین کا انتظام',
+    admScans: 'بیماریوں کا ریکارڈ',
+    admConsultations: 'مشاورتی کیسز',
+    admKnowledge: 'معلوماتی مرکز',
     // Common
     demoBadge: 'ڈیمو موڈ (فرضی ڈیٹا فعال)',
     languageEnglish: 'English',

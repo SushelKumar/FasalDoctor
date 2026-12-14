@@ -5,12 +5,20 @@ import type {
   ConsultationPriority,
   ConsultationRequest,
   ConsultationStatus,
+  DiseaseScan,
   Language,
   UserRole,
 } from '../types';
-import { apiRequest } from './api';
+import { apiRequest, resolveAssetUrl } from './api';
 
 const CONSULTATIONS_KEY = 'fd_consultations_v1';
+
+function normalizeConsultation(c: ConsultationRequest): ConsultationRequest {
+  return {
+    ...c,
+    images: (c.images || []).map(resolveAssetUrl),
+  };
+}
 
 function loadConsultations(): ConsultationRequest[] {
   try {
@@ -47,15 +55,30 @@ export interface CreateConsultationPayload {
   linkedScanSummary?: string;
 }
 
+export interface ExpertFarmerHistoryEntry {
+  farmer: {
+    id: string;
+    name: string;
+    location: string;
+    phone: string;
+    melonVariety?: string;
+    farmName?: string;
+    farmSizeAcres?: number;
+  };
+  cases: ConsultationRequest[];
+  scans: Array<Pick<DiseaseScan, 'id' | 'disease' | 'confidence' | 'status' | 'scannedAt' | 'location'>>;
+}
+
 export const consultationService = {
   async createRequest(payload: CreateConsultationPayload): Promise<ConsultationRequest> {
     try {
-      return await apiRequest<ConsultationRequest>('/api/consultations', {
+      const created = await apiRequest<ConsultationRequest>('/api/consultations', {
         method: 'POST',
         body: JSON.stringify(payload),
       });
+      return normalizeConsultation(created);
     } catch {
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 350));
       const all = loadConsultations();
       const chosenExpert = payload.expertId
         ? mockExperts.find((e) => e.id === payload.expertId)
@@ -102,11 +125,11 @@ export const consultationService = {
 
   async getFarmerRequests(farmerId: string): Promise<ConsultationRequest[]> {
     try {
-      return await apiRequest<ConsultationRequest[]>(
+      const items = await apiRequest<ConsultationRequest[]>(
         `/api/consultations/farmer/${farmerId}`,
-        { method: 'GET' },
-        1000
+        { method: 'GET' }
       );
+      return items.map(normalizeConsultation);
     } catch {
       const all = loadConsultations();
       const mine = all.filter((c) => c.farmerId === farmerId);
@@ -116,17 +139,31 @@ export const consultationService = {
 
   async getExpertRequests(): Promise<ConsultationRequest[]> {
     try {
-      return await apiRequest<ConsultationRequest[]>('/api/consultations/expert', {
+      const items = await apiRequest<ConsultationRequest[]>('/api/consultations/expert', {
         method: 'GET',
       });
+      return items.map(normalizeConsultation);
     } catch {
       return loadConsultations();
     }
   },
 
+  async getFarmersHistory(): Promise<ExpertFarmerHistoryEntry[]> {
+    return apiRequest<ExpertFarmerHistoryEntry[]>('/api/consultations/expert/farmers-history', {
+      method: 'GET',
+    });
+  },
+
   async getRequestById(id: string): Promise<ConsultationRequest | undefined> {
-    const all = loadConsultations();
-    return all.find((c) => c.id === id);
+    try {
+      const found = await apiRequest<ConsultationRequest>(`/api/consultations/${id}`, {
+        method: 'GET',
+      });
+      return normalizeConsultation(found);
+    } catch {
+      const all = loadConsultations();
+      return all.find((c) => c.id === id);
+    }
   },
 
   async sendMessage(params: {
@@ -142,39 +179,58 @@ export const consultationService = {
     assignExpertId?: string;
     assignExpertName?: string;
   }): Promise<ConsultationRequest> {
-    await new Promise((r) => setTimeout(r, 350));
-    const all = loadConsultations();
-    const now = new Date().toISOString();
-    const nextMsg: ConsultationMessage = {
-      id: `msg-${Date.now()}`,
-      senderId: params.senderId,
-      senderName: params.senderName,
-      senderRole: params.senderRole,
-      language: params.language,
-      text: params.text.trim(),
-      preventiveSuggestions: params.preventiveSuggestions,
-      treatmentGuidance: params.treatmentGuidance,
-      timestamp: now,
-    };
-
-    const updated = all.map((req) => {
-      if (req.id !== params.requestId) return req;
-      const defaultStatus: ConsultationStatus =
-        params.senderRole === 'expert' ? 'Responded' : req.status;
-      return {
-        ...req,
-        expertId: params.assignExpertId ?? req.expertId,
-        expertName: params.assignExpertName ?? req.expertName,
-        status: params.newStatus ?? defaultStatus,
-        updatedAt: now,
-        messages: [...req.messages, nextMsg],
+    try {
+      const updated = await apiRequest<ConsultationRequest>(
+        `/api/consultations/${params.requestId}/messages`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            text: params.text,
+            language: params.language,
+            preventiveSuggestions: params.preventiveSuggestions,
+            treatmentGuidance: params.treatmentGuidance,
+            newStatus: params.newStatus,
+            assignExpertId: params.assignExpertId,
+            assignExpertName: params.assignExpertName,
+          }),
+        }
+      );
+      return normalizeConsultation(updated);
+    } catch {
+      await new Promise((r) => setTimeout(r, 300));
+      const all = loadConsultations();
+      const now = new Date().toISOString();
+      const nextMsg: ConsultationMessage = {
+        id: `msg-${Date.now()}`,
+        senderId: params.senderId,
+        senderName: params.senderName,
+        senderRole: params.senderRole,
+        language: params.language,
+        text: params.text.trim(),
+        preventiveSuggestions: params.preventiveSuggestions,
+        treatmentGuidance: params.treatmentGuidance,
+        timestamp: now,
       };
-    });
 
-    saveConsultations(updated);
-    const target = updated.find((c) => c.id === params.requestId);
-    if (!target) throw new Error('Consultation request not found');
-    return target;
+      const updated = all.map((req) => {
+        if (req.id !== params.requestId) return req;
+        const defaultStatus: ConsultationStatus =
+          params.senderRole === 'expert' ? 'Responded' : req.status;
+        return {
+          ...req,
+          expertId: params.assignExpertId ?? req.expertId,
+          expertName: params.assignExpertName ?? req.expertName,
+          status: params.newStatus ?? defaultStatus,
+          updatedAt: now,
+          messages: [...req.messages, nextMsg],
+        };
+      });
+
+      saveConsultations(updated);
+      const target = updated.find((c) => c.id === params.requestId);
+      if (!target) throw new Error('Consultation request not found');
+      return target;
+    }
   },
 
   async updateStatus(
@@ -183,22 +239,33 @@ export const consultationService = {
     expertId?: string,
     expertName?: string
   ): Promise<ConsultationRequest> {
-    await new Promise((r) => setTimeout(r, 250));
-    const all = loadConsultations();
-    const now = new Date().toISOString();
-    const updated = all.map((req) => {
-      if (req.id !== requestId) return req;
-      return {
-        ...req,
-        status,
-        expertId: expertId ?? req.expertId,
-        expertName: expertName ?? req.expertName,
-        updatedAt: now,
-      };
-    });
-    saveConsultations(updated);
-    const target = updated.find((c) => c.id === requestId);
-    if (!target) throw new Error('Consultation request not found');
-    return target;
+    try {
+      const updated = await apiRequest<ConsultationRequest>(
+        `/api/consultations/${requestId}/status`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status, expertId, expertName }),
+        }
+      );
+      return normalizeConsultation(updated);
+    } catch {
+      await new Promise((r) => setTimeout(r, 250));
+      const all = loadConsultations();
+      const now = new Date().toISOString();
+      const updated = all.map((req) => {
+        if (req.id !== requestId) return req;
+        return {
+          ...req,
+          status,
+          expertId: expertId ?? req.expertId,
+          expertName: expertName ?? req.expertName,
+          updatedAt: now,
+        };
+      });
+      saveConsultations(updated);
+      const target = updated.find((c) => c.id === requestId);
+      if (!target) throw new Error('Consultation request not found');
+      return target;
+    }
   },
 };

@@ -17,7 +17,11 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRole }) =
 
   if (user.role !== allowedRole) {
     const redirectPath =
-      user.role === 'expert' ? '/expert/dashboard' : '/farmer/dashboard';
+      user.role === 'admin'
+        ? '/admin/dashboard'
+        : user.role === 'expert'
+        ? '/expert/dashboard'
+        : '/mobile-app';
     return <Navigate to={redirectPath} replace />;
   }
 

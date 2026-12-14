@@ -24,7 +24,12 @@ export const UserProfileDropdown: React.FC = () => {
 
   if (!user) return null;
 
-  const basePath = user.role === 'expert' ? '/expert' : '/farmer';
+  const basePath =
+    user.role === 'admin'
+      ? '/admin'
+      : user.role === 'expert'
+      ? '/expert'
+      : '/farmer';
 
   const handleLogout = async () => {
     setOpen(false);
@@ -56,14 +61,16 @@ export const UserProfileDropdown: React.FC = () => {
             <p className="truncate text-[11px] text-[#64748B]">{user.email}</p>
           </div>
           <div className="py-1">
-            <Link
-              to={`${basePath}/profile`}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#17251B] hover:bg-emerald-50 hover:text-[#166534]"
-            >
-              <UserIcon className="h-4 w-4" />
-              {t('sideProfile')}
-            </Link>
+            {user.role !== 'admin' && (
+              <Link
+                to={`${basePath}/profile`}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#17251B] hover:bg-emerald-50 hover:text-[#166534]"
+              >
+                <UserIcon className="h-4 w-4" />
+                {t('sideProfile')}
+              </Link>
+            )}
             <Link
               to={`${basePath}/settings`}
               onClick={() => setOpen(false)}

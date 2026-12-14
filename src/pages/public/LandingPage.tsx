@@ -90,18 +90,18 @@ export const LandingPage: React.FC = () => {
 
             <div className="flex flex-wrap items-center gap-3.5 pt-1">
               <Link
-                to="/farmer/disease-detection"
+                to="/mobile-app"
                 className="inline-flex items-center gap-2 rounded-xl bg-[#166534] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#14532D] transition-all"
               >
                 <ScanLine className="h-4.5 w-4.5" />
-                {language === 'ur' ? 'فصل کی بیماری چیک کریں' : 'Detect Crop Disease'}
+                {language === 'ur' ? 'کسان موبائل ایپ دیکھیں' : 'Get Farmer Mobile App'}
               </Link>
               <Link
-                to="/farmer/experts"
+                to="/login"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-[#17251B] hover:border-[#166534] hover:bg-emerald-50/50 transition-all"
               >
                 <Stethoscope className="h-4.5 w-4.5 text-[#166534]" />
-                {language === 'ur' ? 'ماہر سے مشورہ کریں' : 'Consult an Expert'}
+                {language === 'ur' ? 'ماہر و ایڈمن لاگ ان' : 'Expert & Admin Portal'}
               </Link>
             </div>
 
@@ -200,10 +200,10 @@ export const LandingPage: React.FC = () => {
               </li>
             </ul>
             <Link
-              to="/farmer/disease-detection"
+              to="/mobile-app"
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#166534] hover:underline"
             >
-              Try AI Disease Detection <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              Use in Farmer Mobile App <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </div>
 
@@ -228,10 +228,10 @@ export const LandingPage: React.FC = () => {
               </li>
             </ul>
             <Link
-              to="/farmer/experts"
+              to="/mobile-app"
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#166534] hover:underline"
             >
-              Explore Agricultural Experts <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              Connect via Farmer Mobile App <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -369,10 +369,10 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <div className="pt-2">
                   <Link
-                    to="/farmer/disease-detection"
+                    to="/mobile-app"
                     className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-4 py-2 text-xs font-semibold text-[#166534] hover:bg-[#166534] hover:text-white transition-colors"
                   >
-                    Open Leaf Scanner <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                    Open in Mobile App <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
                   </Link>
                 </div>
               </div>
@@ -422,10 +422,10 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <Link
-              to="/farmer/weather"
+              to="/mobile-app"
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#166534] hover:underline"
             >
-              Explore 7-Day Weather Dashboard <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              Explore in Farmer Mobile App <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </div>
 
@@ -464,10 +464,10 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <Link
-              to="/farmer/assistant"
+              to="/mobile-app"
               className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#166534] hover:underline"
             >
-              Open Ask FasalDoctor <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              Try Ask FasalDoctor on Mobile <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>
           </div>
         </div>
@@ -485,10 +485,10 @@ export const LandingPage: React.FC = () => {
             </h2>
           </div>
           <Link
-            to="/farmer/experts"
+            to="/login"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#166534] hover:underline"
           >
-            Browse All Specialists <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            Expert &amp; Admin Web Sign In <ArrowRight className="h-4 w-4 rtl:rotate-180" />
           </Link>
         </div>
 

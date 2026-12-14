@@ -1,8 +1,15 @@
 import { DISEASE_PROFILES, initialMockScans } from '../data/mockScans';
 import type { DiseaseCode, DiseaseScan } from '../types';
-import { apiRequest } from './api';
+import { apiRequest, resolveAssetUrl } from './api';
 
 const SCANS_STORAGE_KEY = 'fd_disease_scans_v1';
+
+function normalizeScan(scan: DiseaseScan): DiseaseScan {
+  return {
+    ...scan,
+    imageUrl: resolveAssetUrl(scan.imageUrl),
+  };
+}
 
 function loadScans(): DiseaseScan[] {
   try {
@@ -22,7 +29,6 @@ function persistScans(scans: DiseaseScan[]): void {
   try {
     localStorage.setItem(SCANS_STORAGE_KEY, JSON.stringify(scans));
   } catch {
-    // Handle quota exceeded gracefully if large dataURLs were added
     const trimmed = scans.slice(0, 12);
     localStorage.setItem(SCANS_STORAGE_KEY, JSON.stringify(trimmed));
   }
@@ -42,15 +48,7 @@ function inferDemoDisease(fileName: string): { disease: DiseaseCode; confidence:
   if (lower.includes('health') || lower.includes('clean')) {
     return { disease: 'Healthy Leaf', confidence: 93.8 };
   }
-
-  const options: Array<{ disease: DiseaseCode; confidence: number }> = [
-    { disease: 'Powdery Mildew', confidence: 87.6 },
-    { disease: 'Downy Mildew', confidence: 83.4 },
-    { disease: 'Healthy Leaf', confidence: 92.5 },
-    { disease: 'Anthracnose', confidence: 81.8 },
-  ];
-  const existing = loadScans();
-  return options[existing.length % options.length];
+  return { disease: 'Powdery Mildew', confidence: 87.6 };
 }
 
 export const diseaseService = {
@@ -63,26 +61,25 @@ export const diseaseService = {
     location: string;
     notes?: string;
   }): Promise<DiseaseScan> {
-    // Attempt real FastAPI MobileNetV2 endpoint if available
     if (params.file) {
       try {
         const formData = new FormData();
         formData.append('file', params.file);
         formData.append('farmer_id', params.farmerId);
+        formData.append('location', params.location);
+        if (params.notes) formData.append('notes', params.notes);
         const liveResult = await apiRequest<DiseaseScan>(
           '/api/disease/predict',
           { method: 'POST', body: formData },
-          2000
+          8000
         );
-        const existing = loadScans();
-        persistScans([liveResult, ...existing]);
-        return liveResult;
+        return normalizeScan(liveResult);
       } catch {
         // Backend unavailable; proceed with clearly marked demonstration scan
       }
     }
 
-    await new Promise((r) => setTimeout(r, 1700));
+    await new Promise((r) => setTimeout(r, 800));
     const { disease, confidence } = inferDemoDisease(params.fileName);
     const profile = DISEASE_PROFILES[disease];
 
@@ -109,28 +106,42 @@ export const diseaseService = {
 
   async getScanHistory(farmerId?: string): Promise<DiseaseScan[]> {
     try {
-      const data = await apiRequest<DiseaseScan[]>('/api/disease/history', { method: 'GET' }, 1000);
-      return data;
+      const qs = farmerId ? `?farmer_id=${encodeURIComponent(farmerId)}` : '';
+      const data = await apiRequest<DiseaseScan[]>(`/api/disease/history${qs}`, {
+        method: 'GET',
+      });
+      return data.map(normalizeScan);
     } catch {
       const scans = loadScans();
       if (!farmerId) return scans;
-      // Show farmer's scans (or default demo scans for custom farmer logins)
       const filtered = scans.filter((s) => s.farmerId === farmerId);
       return filtered.length ? filtered : scans;
     }
   },
 
   async getScanById(scanId: string): Promise<DiseaseScan | undefined> {
-    const scans = loadScans();
-    return scans.find((s) => s.id === scanId);
+    try {
+      const found = await apiRequest<DiseaseScan>(`/api/disease/${scanId}`, { method: 'GET' });
+      return normalizeScan(found);
+    } catch {
+      const scans = loadScans();
+      return scans.find((s) => s.id === scanId);
+    }
   },
 
   async saveScanToHistory(scanId: string): Promise<DiseaseScan | undefined> {
-    const scans = loadScans();
-    const updated = scans.map((s) =>
-      s.id === scanId ? { ...s, savedToHistory: true } : s
-    );
-    persistScans(updated);
-    return updated.find((s) => s.id === scanId);
+    try {
+      const saved = await apiRequest<DiseaseScan>(`/api/disease/${scanId}/save`, {
+        method: 'PATCH',
+      });
+      return normalizeScan(saved);
+    } catch {
+      const scans = loadScans();
+      const updated = scans.map((s) =>
+        s.id === scanId ? { ...s, savedToHistory: true } : s
+      );
+      persistScans(updated);
+      return updated.find((s) => s.id === scanId);
+    }
   },
 };

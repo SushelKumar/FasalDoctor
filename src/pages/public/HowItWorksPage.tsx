@@ -27,8 +27,8 @@ const STEPS = [
     description:
       'Drag and drop a clear JPG/PNG photograph of a melon leaf, browse from your phone, or capture live using your device camera in good daylight.',
     icon: Camera,
-    actionLabel: 'Open Scanner',
-    actionTo: '/farmer/disease-detection',
+    actionLabel: 'Mobile App Guide',
+    actionTo: '/mobile-app',
   },
   {
     number: 3,
@@ -50,8 +50,8 @@ const STEPS = [
     description:
       'Explore symptom checklists, preventive field hygiene, and treatment guidance in English or Urdu—always marked for local agronomic verification.',
     icon: BookOpen,
-    actionLabel: 'Knowledge Center',
-    actionTo: '/farmer/knowledge',
+    actionLabel: 'Mobile Knowledge Center',
+    actionTo: '/mobile-app',
   },
   {
     number: 6,
@@ -59,8 +59,8 @@ const STEPS = [
     description:
       'Review 7-day temperature, humidity, and rainfall trends alongside indicative fungal risk alerts and practical irrigation timing tips.',
     icon: CloudSun,
-    actionLabel: 'Weather Advisory',
-    actionTo: '/farmer/weather',
+    actionLabel: 'Mobile Weather Advisory',
+    actionTo: '/mobile-app',
   },
   {
     number: 7,
@@ -68,8 +68,8 @@ const STEPS = [
     description:
       'Whenever you want human specialist guidance—with or without an AI scan—submit a consultation request with photos and track expert responses.',
     icon: Stethoscope,
-    actionLabel: 'Consult an Expert',
-    actionTo: '/farmer/experts',
+    actionLabel: 'Expert Web Portal',
+    actionTo: '/login',
   },
 ];
 

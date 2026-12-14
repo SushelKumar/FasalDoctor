@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Sprout, Stethoscope } from 'lucide-react';
+import { Loader2, Smartphone, Stethoscope } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -44,7 +44,7 @@ export const RegisterPage: React.FC = () => {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       preferredLanguage: 'en',
-      role: 'farmer',
+      role: 'expert',
       location: 'Multan, Punjab',
     },
   });
@@ -69,7 +69,7 @@ export const RegisterPage: React.FC = () => {
         title: 'Account created successfully',
         message: `Welcome to FasalDoctor, ${user.name}!`,
       });
-      navigate(user.role === 'expert' ? '/expert/dashboard' : '/farmer/dashboard');
+      navigate(user.role === 'expert' ? '/expert/dashboard' : '/mobile-app');
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Registration failed');
     }
@@ -91,24 +91,9 @@ export const RegisterPage: React.FC = () => {
         {/* Role Selector */}
         <div>
           <label className="block text-xs font-semibold text-[#17251B] mb-2">
-            Account Role
+            Web Portal Account Role
           </label>
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              onClick={() => setValue('role', 'farmer')}
-              className={`flex items-center gap-2.5 rounded-2xl border p-3.5 text-start transition-all ${
-                selectedRole === 'farmer'
-                  ? 'border-[#166534] bg-emerald-50 text-[#166534]'
-                  : 'border-slate-200 text-[#64748B] hover:border-slate-300'
-              }`}
-            >
-              <Sprout className="h-5 w-5 shrink-0" />
-              <div>
-                <p className="text-sm font-bold">Farmer</p>
-                <p className="text-[11px]">Scan crops & consult experts</p>
-              </div>
-            </button>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <button
               type="button"
               onClick={() => setValue('role', 'expert')}
@@ -121,9 +106,19 @@ export const RegisterPage: React.FC = () => {
               <Stethoscope className="h-5 w-5 shrink-0" />
               <div>
                 <p className="text-sm font-bold">Agricultural Expert</p>
-                <p className="text-[11px]">Review & guide farmers</p>
+                <p className="text-[11px]">Review & guide farmers on web</p>
               </div>
             </button>
+            <Link
+              to="/mobile-app"
+              className="flex items-center gap-2.5 rounded-2xl border border-slate-200 bg-[#F7FAF7] p-3.5 text-start text-[#166534] hover:border-[#166534]"
+            >
+              <Smartphone className="h-5 w-5 shrink-0" />
+              <div>
+                <p className="text-sm font-bold">Farmer (Mobile App)</p>
+                <p className="text-[11px] text-[#64748B]">Register in the Expo Farmer App</p>
+              </div>
+            </Link>
           </div>
         </div>
 

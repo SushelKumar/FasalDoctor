@@ -28,7 +28,11 @@ export const PublicLayout: React.FC = () => {
   };
 
   const portalHref =
-    user?.role === 'expert' ? '/expert/dashboard' : '/farmer/dashboard';
+    user?.role === 'admin'
+      ? '/admin/dashboard'
+      : user?.role === 'expert'
+      ? '/expert/dashboard'
+      : '/mobile-app';
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7FAF7] text-[#17251B]">
@@ -242,12 +246,12 @@ export const PublicLayout: React.FC = () => {
                 </li>
                 <li>
                   <Link to="/login" className="hover:text-[#166534]">
-                    Farmer & Expert Login
+                    Admin &amp; Expert Login
                   </Link>
                 </li>
                 <li>
-                  <Link to="/register" className="hover:text-[#166534]">
-                    Create Demo Account
+                  <Link to="/mobile-app" className="hover:text-[#166534]">
+                    Farmer Mobile App
                   </Link>
                 </li>
               </ul>
@@ -259,23 +263,23 @@ export const PublicLayout: React.FC = () => {
               </h4>
               <ul className="mt-3 space-y-2 text-sm text-[#64748B]">
                 <li>
-                  <Link to="/farmer/disease-detection" className="hover:text-[#166534]">
-                    AI Disease Detection
+                  <Link to="/mobile-app" className="hover:text-[#166534]">
+                    AI Disease Detection (Mobile)
                   </Link>
                 </li>
                 <li>
-                  <Link to="/farmer/weather" className="hover:text-[#166534]">
-                    Weather Crop Advisory
+                  <Link to="/mobile-app" className="hover:text-[#166534]">
+                    Weather Crop Advisory (Mobile)
                   </Link>
                 </li>
                 <li>
-                  <Link to="/farmer/assistant" className="hover:text-[#166534]">
+                  <Link to="/mobile-app" className="hover:text-[#166534]">
                     Ask FasalDoctor (EN / اردو)
                   </Link>
                 </li>
                 <li>
-                  <Link to="/farmer/experts" className="hover:text-[#166534]">
-                    Expert Consultation
+                  <Link to="/login" className="hover:text-[#166534]">
+                    Expert &amp; Admin Web Portals
                   </Link>
                 </li>
               </ul>

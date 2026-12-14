@@ -2,16 +2,14 @@ import React, { useState } from 'react';
 import {
   BookOpen,
   BriefcaseMedical,
-  CloudSun,
   ClipboardList,
-  History,
   LayoutDashboard,
   LogOut,
   Menu,
-  MessageCircle,
   MessageSquareReply,
   ScanLine,
   Settings,
+  ShieldCheck,
   Stethoscope,
   User as UserIcon,
   Users,
@@ -45,19 +43,6 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({ role }) => {
   const { t, language } = useLanguage();
   const navigate = useNavigate();
 
-  const farmerItems: NavItem[] = [
-    { label: t('sideOverview'), to: '/farmer/dashboard', icon: LayoutDashboard },
-    { label: t('sideDiseaseDetection'), to: '/farmer/disease-detection', icon: ScanLine },
-    { label: t('sideScanHistory'), to: '/farmer/scan-history', icon: History },
-    { label: t('sideWeatherAdvisory'), to: '/farmer/weather', icon: CloudSun },
-    { label: t('sideAskAssistant'), to: '/farmer/assistant', icon: MessageCircle },
-    { label: t('sideExpertConsultation'), to: '/farmer/experts', icon: Stethoscope },
-    { label: t('sideSupportRequests'), to: '/farmer/consultation/requests', icon: ClipboardList },
-    { label: t('sideKnowledgeCenter'), to: '/farmer/knowledge', icon: BookOpen },
-    { label: t('sideProfile'), to: '/farmer/profile', icon: UserIcon },
-    { label: t('sideSettings'), to: '/farmer/settings', icon: Settings },
-  ];
-
   const expertItems: NavItem[] = [
     { label: t('expOverview'), to: '/expert/dashboard', icon: LayoutDashboard },
     { label: t('expRequests'), to: '/expert/requests', icon: ClipboardList },
@@ -68,7 +53,17 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({ role }) => {
     { label: t('sideSettings'), to: '/expert/settings', icon: Settings },
   ];
 
-  const navItems = role === 'expert' ? expertItems : farmerItems;
+  const adminItems: NavItem[] = [
+    { label: t('admOverview'), to: '/admin/dashboard', icon: LayoutDashboard },
+    { label: t('admUsers'), to: '/admin/users', icon: Users },
+    { label: t('admExperts'), to: '/admin/experts', icon: Stethoscope },
+    { label: t('admScans'), to: '/admin/scans', icon: ScanLine },
+    { label: t('admConsultations'), to: '/admin/consultations', icon: ClipboardList },
+    { label: t('admKnowledge'), to: '/admin/knowledge', icon: BookOpen },
+    { label: t('sideSettings'), to: '/admin/settings', icon: Settings },
+  ];
+
+  const navItems = role === 'admin' ? adminItems : expertItems;
 
   const handleLogout = async () => {
     await logout();
@@ -78,18 +73,20 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({ role }) => {
   const handleQuickSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!quickSearch.trim()) return;
-    if (role === 'farmer') {
-      navigate(`/farmer/scan-history?q=${encodeURIComponent(quickSearch.trim())}`);
+    if (role === 'admin') {
+      navigate('/admin/consultations');
     } else {
       navigate(`/expert/requests?q=${encodeURIComponent(quickSearch.trim())}`);
     }
   };
 
+  const dashboardHref = role === 'admin' ? '/admin/dashboard' : '/expert/dashboard';
+
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between bg-white">
       <div>
         <div className="flex h-16 items-center justify-between border-b border-slate-100 px-5">
-          <Logo to={role === 'expert' ? '/expert/dashboard' : '/farmer/dashboard'} showTagline />
+          <Logo to={dashboardHref} showTagline />
           <button
             type="button"
             onClick={() => setDrawerOpen(false)}
@@ -101,8 +98,13 @@ export const PortalLayout: React.FC<PortalLayoutProps> = ({ role }) => {
         </div>
 
         <div className="px-3 py-4">
-          <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
-            {role === 'expert'
+          <p className="mb-2 px-3 text-[11px] font-bold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5">
+            {role === 'admin' && <ShieldCheck className="h-3.5 w-3.5 text-[#166534]" />}
+            {role === 'admin'
+              ? language === 'ur'
+                ? 'ایڈمن پورٹل'
+                : 'Admin Portal'
+              : role === 'expert'
               ? language === 'ur'
                 ? 'ماہر پورٹل'
                 : 'Agricultural Expert Portal'

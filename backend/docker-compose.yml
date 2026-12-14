@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fasaldoctor-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fasaldoctor
+      POSTGRES_USER: fasaldoctor
+      POSTGRES_PASSWORD: fasaldoctor_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - fasaldoctor_pgdata:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+volumes:
+  fasaldoctor_pgdata:

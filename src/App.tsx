@@ -9,27 +9,12 @@ import { PublicLayout } from './layouts/PublicLayout';
 
 // Public Pages
 import { AboutPage } from './pages/public/AboutPage';
+import { FarmerMobileAppPage } from './pages/public/FarmerMobileAppPage';
 import { ForgotPasswordPage } from './pages/public/ForgotPasswordPage';
 import { HowItWorksPage } from './pages/public/HowItWorksPage';
 import { LandingPage } from './pages/public/LandingPage';
 import { LoginPage } from './pages/public/LoginPage';
 import { RegisterPage } from './pages/public/RegisterPage';
-
-// Farmer Portal Pages
-import { AssistantPage } from './pages/farmer/AssistantPage';
-import { ConsultationDetailsPage } from './pages/farmer/ConsultationDetailsPage';
-import { DiseaseDetectionPage } from './pages/farmer/DiseaseDetectionPage';
-import { ExpertsPage } from './pages/farmer/ExpertsPage';
-import { FarmerDashboard } from './pages/farmer/FarmerDashboard';
-import { FarmerProfilePage } from './pages/farmer/FarmerProfilePage';
-import { FarmerSettingsPage } from './pages/farmer/FarmerSettingsPage';
-import { KnowledgeArticlePage } from './pages/farmer/KnowledgeArticlePage';
-import { KnowledgeCenterPage } from './pages/farmer/KnowledgeCenterPage';
-import { NewConsultationPage } from './pages/farmer/NewConsultationPage';
-import { ScanHistoryPage } from './pages/farmer/ScanHistoryPage';
-import { ScanResultsPage } from './pages/farmer/ScanResultsPage';
-import { SupportRequestsPage } from './pages/farmer/SupportRequestsPage';
-import { WeatherAdvisoryPage } from './pages/farmer/WeatherAdvisoryPage';
 
 // Expert Portal Pages
 import { ExpertDashboard } from './pages/expert/ExpertDashboard';
@@ -37,6 +22,15 @@ import { ExpertFarmerHistoryPage } from './pages/expert/ExpertFarmerHistoryPage'
 import { ExpertProfilePage } from './pages/expert/ExpertProfilePage';
 import { ExpertRequestDetailsPage } from './pages/expert/ExpertRequestDetailsPage';
 import { ExpertRequestsPage } from './pages/expert/ExpertRequestsPage';
+
+// Admin Portal Pages
+import { AdminConsultationsPage } from './pages/admin/AdminConsultationsPage';
+import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminExpertsPage } from './pages/admin/AdminExpertsPage';
+import { AdminKnowledgePage } from './pages/admin/AdminKnowledgePage';
+import { AdminScansPage } from './pages/admin/AdminScansPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { SettingsPage } from './pages/common/SettingsPage';
 
 export function App() {
   return (
@@ -51,45 +45,14 @@ export function App() {
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/how-it-works" element={<HowItWorksPage />} />
+                  <Route path="/mobile-app" element={<FarmerMobileAppPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 </Route>
 
-                {/* Protected Farmer Portal */}
-                <Route element={<ProtectedRoute allowedRole="farmer" />}>
-                  <Route element={<PortalLayout role="farmer" />}>
-                    <Route path="/farmer/dashboard" element={<FarmerDashboard />} />
-                    <Route
-                      path="/farmer/disease-detection"
-                      element={<DiseaseDetectionPage />}
-                    />
-                    <Route path="/farmer/scan-results/:id" element={<ScanResultsPage />} />
-                    <Route path="/farmer/scan-history" element={<ScanHistoryPage />} />
-                    <Route path="/farmer/weather" element={<WeatherAdvisoryPage />} />
-                    <Route path="/farmer/assistant" element={<AssistantPage />} />
-                    <Route path="/farmer/experts" element={<ExpertsPage />} />
-                    <Route
-                      path="/farmer/consultation/new"
-                      element={<NewConsultationPage />}
-                    />
-                    <Route
-                      path="/farmer/consultation/requests"
-                      element={<SupportRequestsPage />}
-                    />
-                    <Route
-                      path="/farmer/consultation/:id"
-                      element={<ConsultationDetailsPage />}
-                    />
-                    <Route path="/farmer/knowledge" element={<KnowledgeCenterPage />} />
-                    <Route
-                      path="/farmer/knowledge/:id"
-                      element={<KnowledgeArticlePage />}
-                    />
-                    <Route path="/farmer/profile" element={<FarmerProfilePage />} />
-                    <Route path="/farmer/settings" element={<FarmerSettingsPage />} />
-                  </Route>
-                </Route>
+                {/* Redirect legacy web farmer routes to Farmer Mobile App guide */}
+                <Route path="/farmer/*" element={<Navigate to="/mobile-app" replace />} />
 
                 {/* Protected Agricultural Expert Portal */}
                 <Route element={<ProtectedRoute allowedRole="expert" />}>
@@ -113,7 +76,24 @@ export function App() {
                     />
                     <Route path="/expert/history" element={<ExpertFarmerHistoryPage />} />
                     <Route path="/expert/profile" element={<ExpertProfilePage />} />
-                    <Route path="/expert/settings" element={<FarmerSettingsPage />} />
+                    <Route path="/expert/settings" element={<SettingsPage />} />
+                  </Route>
+                </Route>
+
+                {/* Protected Admin Portal */}
+                <Route element={<ProtectedRoute allowedRole="admin" />}>
+                  <Route element={<PortalLayout role="admin" />}>
+                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                    <Route path="/admin/users" element={<AdminUsersPage />} />
+                    <Route path="/admin/experts" element={<AdminExpertsPage />} />
+                    <Route path="/admin/scans" element={<AdminScansPage />} />
+                    <Route path="/admin/consultations" element={<AdminConsultationsPage />} />
+                    <Route
+                      path="/admin/consultations/:id"
+                      element={<ExpertRequestDetailsPage />}
+                    />
+                    <Route path="/admin/knowledge" element={<AdminKnowledgePage />} />
+                    <Route path="/admin/settings" element={<SettingsPage />} />
                   </Route>
                 </Route>
 

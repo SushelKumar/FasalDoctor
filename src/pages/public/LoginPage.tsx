@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, Lock, Mail, Sprout, Stethoscope } from 'lucide-react';
+import { Loader2, Lock, Mail, ShieldCheck, Smartphone, Stethoscope } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
@@ -31,11 +31,18 @@ export const LoginPage: React.FC = () => {
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'ahmed.farmer@fasaldoctor.demo',
+      email: 'dr.ahmed.expert@fasaldoctor.demo',
       password: 'demo1234',
       rememberMe: true,
     },
   });
+
+  const getRoleRedirect = (role: UserRole) =>
+    role === 'admin'
+      ? '/admin/dashboard'
+      : role === 'expert'
+      ? '/expert/dashboard'
+      : '/mobile-app';
 
   const onSubmit = async (values: LoginFormValues) => {
     setServerError(null);
@@ -44,9 +51,11 @@ export const LoginPage: React.FC = () => {
       showToast({
         type: 'success',
         title: `Welcome back, ${user.name}!`,
-        message: `Signed in to ${user.role === 'expert' ? 'Expert' : 'Farmer'} Portal`,
+        message: `Signed in to ${
+          user.role === 'admin' ? 'Admin' : user.role === 'expert' ? 'Expert' : 'Farmer'
+        } Portal`,
       });
-      navigate(user.role === 'expert' ? '/expert/dashboard' : '/farmer/dashboard');
+      navigate(getRoleRedirect(user.role));
     } catch (err) {
       setServerError(err instanceof Error ? err.message : 'Unable to sign in');
     }
@@ -59,10 +68,12 @@ export const LoginPage: React.FC = () => {
       const user = await loginAsDemo(role);
       showToast({
         type: 'success',
-        title: `Demo ${role === 'expert' ? 'Expert' : 'Farmer'} Session Started`,
+        title: `Demo ${
+          role === 'admin' ? 'Admin' : role === 'expert' ? 'Expert' : 'Farmer'
+        } Session Started`,
         message: `Signed in as ${user.name}`,
       });
-      navigate(role === 'expert' ? '/expert/dashboard' : '/farmer/dashboard');
+      navigate(getRoleRedirect(role));
     } finally {
       setDemoLoadingRole(null);
     }
@@ -77,34 +88,21 @@ export const LoginPage: React.FC = () => {
           </div>
           <h1 className="mt-5 text-2xl font-bold text-[#17251B]">Sign In to FasalDoctor</h1>
           <p className="mt-1.5 text-sm text-[#64748B]">
-            Access your Farmer or Agricultural Expert portal
+            Web Portal for Agricultural Experts and Administrators
           </p>
         </div>
 
         {/* Instant Role-Based Demo Access */}
         <div className="rounded-2xl border border-emerald-200/80 bg-[#F7FAF7] p-4 space-y-2.5">
           <p className="text-xs font-bold uppercase tracking-wide text-[#166534]">
-            Quick FYP Demo Access (1-Click)
+            Quick Web Portal Access (1-Click)
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
               disabled={demoLoadingRole !== null}
-              onClick={() => handleDemoLogin('farmer')}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#166534]/30 bg-white px-3 py-2.5 text-xs font-semibold text-[#166534] hover:bg-emerald-50 transition-colors"
-            >
-              {demoLoadingRole === 'farmer' ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Sprout className="h-4 w-4" />
-              )}
-              Demo Farmer
-            </button>
-            <button
-              type="button"
-              disabled={demoLoadingRole !== null}
               onClick={() => handleDemoLogin('expert')}
-              className="flex items-center justify-center gap-2 rounded-xl border border-[#166534]/30 bg-white px-3 py-2.5 text-xs font-semibold text-[#166534] hover:bg-emerald-50 transition-colors"
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#166534]/30 bg-white px-3 py-2.5 text-xs font-semibold text-[#166534] hover:bg-emerald-50 transition-colors"
             >
               {demoLoadingRole === 'expert' ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -113,7 +111,27 @@ export const LoginPage: React.FC = () => {
               )}
               Demo Expert
             </button>
+            <button
+              type="button"
+              disabled={demoLoadingRole !== null}
+              onClick={() => handleDemoLogin('admin')}
+              className="flex items-center justify-center gap-1.5 rounded-xl border border-[#166534]/30 bg-white px-3 py-2.5 text-xs font-semibold text-[#166534] hover:bg-emerald-50 transition-colors"
+            >
+              {demoLoadingRole === 'admin' ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="h-4 w-4" />
+              )}
+              Demo Admin
+            </button>
           </div>
+          <Link
+            to="/mobile-app"
+            className="flex items-center justify-center gap-1.5 pt-1 text-[11px] font-semibold text-[#166534] hover:underline"
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            Are you a Farmer? Use the FasalDoctor Mobile App
+          </Link>
         </div>
 
         {serverError && (

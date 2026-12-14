@@ -22,8 +22,15 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
   );
 
   useEffect(() => {
+    let active = true;
     setNotifications(notificationService.getForRole(role));
-  }, [role]);
+    void notificationService.fetchForRole(role).then((items) => {
+      if (active) setNotifications(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [role, user?.id]);
 
   const markAsRead = useCallback(
     (id: string) => {

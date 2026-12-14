@@ -1,6 +1,8 @@
 export type Language = 'en' | 'ur';
 
-export type UserRole = 'farmer' | 'expert';
+export type UserRole = 'farmer' | 'expert' | 'admin';
+
+export type AvailabilityStatus = 'Available' | 'Busy' | 'Offline';
 
 export type DiseaseSeverity = 'healthy' | 'moderate' | 'high';
 
@@ -38,6 +40,7 @@ export interface User {
   preferredLanguage: Language;
   location: string;
   avatarUrl?: string;
+  isActive?: boolean;
   createdAt: string;
   // Farmer specific
   farmName?: string;
@@ -77,6 +80,7 @@ export interface DiseaseScan {
   location: string;
   notes?: string;
   isMockPrediction: boolean;
+  modelEngine?: string;
   savedToHistory: boolean;
   sharedWithExpert?: boolean;
 }
@@ -97,6 +101,7 @@ export interface WeatherAdvisoryData {
   location: string;
   updatedAt: string;
   isMockData: boolean;
+  sourceLabel?: string;
   current: {
     temperature: number;
     feelsLike: number;
@@ -197,7 +202,7 @@ export interface AppNotification {
   id: string;
   userId: string;
   role: UserRole;
-  type: 'scan' | 'expert' | 'weather' | 'consultation';
+  type: 'scan' | 'expert' | 'weather' | 'consultation' | 'system';
   title: BilingualText;
   message: BilingualText;
   timestamp: string;
