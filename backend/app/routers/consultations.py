@@ -86,7 +86,7 @@ def create_consultation(
         expert_name=chosen_expert.name if chosen_expert else None,
         status="Assigned" if chosen_expert else "Pending",
         priority=payload.priority,
-        linked_scan_id=payload.linked_scan_id,
+        linked_scan_id=payload.linked_scan_id or None,
         linked_scan_summary=payload.linked_scan_summary,
         weather_context=payload.weather_context
         or "Local humidity & field advisory context attached",
